@@ -116,4 +116,4 @@ Before publishing a release, follow [the release checklist](CONTRIBUTING.md#rele
 
 ## License
 
-Licensed under either Apache-2.0 or MIT, at your option.
+Licensed under MIT
