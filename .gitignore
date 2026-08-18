@@ -1,0 +1,91 @@
+# Rust build artifacts.
+/target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Generated executables, libraries, and debug symbols outside `target`.
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.dSYM/
+
+# Telegram session credentials and SQLite sidecar files.
+*.session
+*.session-journal
+*.session-shm
+*.session-wal
+*.session.json
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Exported Telegram Desktop data and local authorization material.
+**/tdata/
+**/tdata_*/
+**/tdata-*/
+**/tdata_imported*/
+tdata*.zip
+tdata*.tar
+tdata*.tar.gz
+key_data
+key_datas
+key_data[0-9s]
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Generated session metadata and credential files.
+*_telethon*.json
+*_grammers*.json
+api_data*.json
+credentials*.json
+secrets*.json
+.env
+.env.*
+!.env.example
+
+# Local diagnostic and interoperability scripts.
+/client.py
+/parse_info.py
+/test.py
+/debug_*.py
+/test_*.py
+/scratch/
+/tmp/
+/.cache/
+/.pytest_cache/
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+
+# Coverage and benchmark output.
+/coverage/
+/criterion/
+lcov.info
+tarpaulin-report.html
+
+# Temporary files and editor backups.
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.log
+*.swp
+*.swo
+*~
+
+# IDE and operating-system metadata.
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

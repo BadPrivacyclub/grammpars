@@ -1,0 +1,53 @@
+[package]
+name = "grammpars"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Offline conversion between Telegram Desktop tdata, Telethon, and grammers sessions"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+documentation = "https://docs.rs/grammpars"
+repository = "https://github.com/BadPrivacyclub/grammpars"
+homepage = "https://github.com/BadPrivacyclub/grammpars"
+keywords = ["telegram", "tdata", "telethon", "grammers", "session"]
+categories = ["authentication", "command-line-utilities", "parser-implementations"]
+include = [
+    "/src/*.rs",
+    "/src/td/*.rs",
+    "/src/tl/*.rs",
+    "/src/bin/grammpars.rs",
+    "/tests/**/*.rs",
+    "/docs/**/*.md",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+    "/SECURITY.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
+autobins = false
+
+[lib]
+name = "grammpars"
+path = "src/lib.rs"
+
+[[bin]]
+name = "grammpars"
+path = "src/bin/grammpars.rs"
+
+[dependencies]
+aes = "0.8"
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+pbkdf2 = "0.12"
+byteorder = "1.5"
+thiserror = "1.0"
+rusqlite = { version = "0.31", features = ["bundled"] }
+clap = { version = "=4.5.32", features = ["derive"] }
+rand = "0.8.5"
+zeroize = "=1.8.1"
+
+[dev-dependencies]
+hex = "0.4"
+tempfile = "=3.20.0"
