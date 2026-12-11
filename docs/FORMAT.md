@@ -1,6 +1,6 @@
 # Session format and compatibility notes
 
-This document records the compatibility contract of `grammpars` 0.2.
+This document records the compatibility contract of `grammpars` 0.3.
 
 ## Telegram Desktop
 
