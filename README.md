@@ -38,7 +38,7 @@ The minimum supported Rust version is 1.74.
 
 ```toml
 [dependencies]
-grammpars = "0.1"
+grammpars = "0.2"
 ```
 
 Install the CLI after publication with:

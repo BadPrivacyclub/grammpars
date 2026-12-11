@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] 2026-12-11
+
 ### Added
 
 - Pyrogram SQLite session support (versions 3 and 4 are read, version 3 is written).
@@ -38,5 +40,6 @@ All notable changes are documented here. The format follows
 - Password-protected local storage, checksum validation, atomic output, CLI,
   cross-platform CI, malformed-input tests, and extended stress tests.
 
-[Unreleased]: https://github.com/BadPrivacyclub/grammpars/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/BadPrivacyclub/grammpars/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/BadPrivacyclub/grammpars/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/BadPrivacyclub/grammpars/releases/tag/v0.1.0
