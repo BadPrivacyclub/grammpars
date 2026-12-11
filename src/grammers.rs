@@ -9,11 +9,11 @@ use std::path::Path;
 
 const GRAMMERS_SCHEMA_VERSION: i64 = 1;
 
-/// Creates or atomically replaces a grammers SQLite session.
+/// Creates or atomically replaces a grammers `SQLite` session.
 ///
 /// # Errors
 ///
-/// Returns an error for an unsupported DC, an invalid output path, a SQLite
+/// Returns an error for an unsupported DC, an invalid output path, a `SQLite`
 /// failure, an I/O failure, or a failed atomic replacement.
 pub fn export_grammers_session<P: AsRef<Path>>(
     path: P,
@@ -79,7 +79,7 @@ pub fn export_grammers_session<P: AsRef<Path>>(
 ///
 /// # Errors
 ///
-/// Returns an error when the file is missing, SQLite cannot read it, the schema
+/// Returns an error when the file is missing, `SQLite` cannot read it, the schema
 /// is unsupported, the home DC is invalid, or the key is not 256 bytes.
 pub fn read_grammers_session(session_path: &Path) -> Result<(Vec<u8>, u32)> {
     if !session_path.is_file() {

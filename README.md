@@ -34,7 +34,7 @@ account between DCs, discover a user ID, or support Telegram test servers.
 
 ## Installation
 
-The minimum supported Rust version is 1.74.
+The minimum supported Rust version is 1.89.
 
 ```toml
 [dependencies]
@@ -112,10 +112,19 @@ The binary layout follows Telegram Desktop's TDF container and local-key
 derivation, Telethon schema version 8, and grammers schema version 1. Tests
 cover encrypted round trips, malformed input, checksums, both SQLite formats,
 and large randomized codec inputs. CI runs formatting, Clippy, documentation,
-packaging, the Rust 1.74 MSRV, and tests on Linux, macOS, and Windows.
+packaging, the Rust 1.89 MSRV, and tests on Linux, macOS, and Windows.
 
 Before publishing a release, follow [the release checklist](CONTRIBUTING.md#release-checklist).
 
 ## License
 
-Licensed under MIT
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in this crate by you, as defined in the Apache-2.0 license, shall
+be dual licensed as above, without any additional terms or conditions.

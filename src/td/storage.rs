@@ -131,6 +131,7 @@ impl Storage {
     }
 
     /// Computes Telegram Desktop's file key for an account data name.
+    #[must_use]
     pub fn compute_data_name_key(key_file: &str) -> u64 {
         let mut hasher = Md5::new();
         hasher.update(key_file.as_bytes());
@@ -139,6 +140,7 @@ impl Storage {
     }
 
     /// Matches Telegram Desktop's low-nibble-first `ToFilePart` representation.
+    #[must_use]
     pub fn to_file_part(mut key: u64) -> String {
         let mut result = String::with_capacity(16);
         for _ in 0..16 {

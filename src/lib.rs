@@ -1,5 +1,5 @@
 //! Convert Telegram Desktop `tdata` directories to and from Telethon,
-//! Pyrogram, and grammers SQLite sessions.
+//! Pyrogram, and grammers `SQLite` sessions.
 //!
 //! The crate performs local file conversion only; it never connects to Telegram.
 //! Session files contain authorization keys and must be handled as credentials.
@@ -19,6 +19,15 @@
 
 #![warn(missing_docs)]
 #![warn(clippy::missing_errors_doc)]
+#![warn(clippy::pedantic)]
+// Casts operate on lengths and IDs validated against small fixed ranges, and the
+// remaining expect calls guard invariants established by earlier length checks.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::missing_panics_doc
+)]
 
 /// Session format types.
 pub mod api;

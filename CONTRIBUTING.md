@@ -20,7 +20,7 @@ test. Do not add fixtures copied from a real Telegram account.
 1. Replace placeholder repository links and add `repository`/`homepage` fields
    to `Cargo.toml` once the canonical public repository exists.
 2. Review dependency licenses and run the full quality-gate list above.
-3. Verify CI on Linux, macOS, Windows, stable Rust, and Rust 1.74.
+3. Verify CI on Linux, macOS, Windows, stable Rust, and Rust 1.89
 4. Inspect `cargo package --list`; it must contain no credentials, generated
    sessions, caches, debug utilities, or local scripts.
 5. Run `cargo publish --dry-run` and test the packed crate from a clean project.

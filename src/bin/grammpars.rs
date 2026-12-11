@@ -103,6 +103,7 @@ fn main() {
 }
 
 /// Executes a parsed command line request.
+#[allow(clippy::too_many_lines)]
 fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
     match cli.command {
         Command::Export {
@@ -122,10 +123,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 for loaded in desktop.accounts() {
                     let mut data = desktop.session_data(loaded.index())?;
                     data.api_id = api_id;
-                    let name = match data.user_id {
-                        Some(id) => format!("{id}.session"),
-                        None => format!("account{}.session", loaded.index()),
-                    };
+                    let name = data.user_id.map_or_else(
+                        || format!("account{}.session", loaded.index()),
+                        |id| format!("{id}.session"),
+                    );
                     let path = output.join(name);
                     write_session(&path, format.into(), &data)?;
                     println!("exported account {} to {}", loaded.index(), path.display());
@@ -160,15 +161,12 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             let mut desktop = TDesktop::new(&output)?.with_passcode(passcode);
             for (position, path) in session.iter().enumerate() {
                 let data = read_session(path, format.into())?;
-                let id = match user_id.get(position).copied().or(data.user_id) {
-                    Some(id) => id,
-                    None => {
-                        return Err(format!(
-                            "{} does not store a user ID; pass --user-id",
-                            path.display()
-                        )
-                        .into())
-                    }
+                let Some(id) = user_id.get(position).copied().or(data.user_id) else {
+                    return Err(format!(
+                        "{} does not store a user ID; pass --user-id",
+                        path.display()
+                    )
+                    .into());
                 };
                 desktop.add_account(&data, id)?;
             }

@@ -143,7 +143,7 @@ fn sqlite_readers_reject_unknown_schema_versions() {
     assert!(grammpars::grammers::read_grammers_session(&grammers_path).is_err());
 }
 
-/// Verifies conversion between every pair of SQLite session formats.
+/// Verifies conversion between every pair of `SQLite` session formats.
 #[test]
 fn all_sqlite_formats_convert_between_each_other() {
     use grammpars::{convert_session, read_session, write_session, SessionData};

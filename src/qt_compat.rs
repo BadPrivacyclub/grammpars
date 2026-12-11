@@ -16,7 +16,8 @@ pub struct QByteArray {
 
 impl QByteArray {
     /// Creates a non-null byte array.
-    pub fn new(data: Vec<u8>) -> Self {
+    #[must_use]
+    pub const fn new(data: Vec<u8>) -> Self {
         Self {
             data,
             is_null: false,
@@ -24,7 +25,8 @@ impl QByteArray {
     }
 
     /// Creates Qt's null byte-array value.
-    pub fn null() -> Self {
+    #[must_use]
+    pub const fn null() -> Self {
         Self {
             data: vec![],
             is_null: true,
@@ -39,7 +41,7 @@ pub struct QDataStream<R: Read> {
 
 impl<R: Read> QDataStream<R> {
     /// Wraps a reader using Qt's big-endian wire representation.
-    pub fn new(reader: R) -> Self {
+    pub const fn new(reader: R) -> Self {
         Self { reader }
     }
 
@@ -84,7 +86,7 @@ impl<R: Read> QDataStream<R> {
     /// when the declared payload exceeds [`MAX_QT_VALUE_SIZE`].
     pub fn read_qbytearray(&mut self) -> Result<QByteArray> {
         let len = self.read_u32()?;
-        if len == 0xFFFFFFFF {
+        if len == 0xFFFF_FFFF {
             return Ok(QByteArray::null());
         }
         if len as usize > MAX_QT_VALUE_SIZE {
@@ -121,7 +123,7 @@ impl<R: Read> QDataStream<R> {
     /// or invalid UTF-16 data.
     pub fn read_qstring(&mut self) -> Result<String> {
         let len = self.read_u32()?;
-        if len == 0xFFFFFFFF {
+        if len == 0xFFFF_FFFF {
             return Ok(String::new());
         }
         if len as usize > MAX_QT_VALUE_SIZE {
@@ -157,7 +159,7 @@ pub struct QDataStreamWriter<W: Write> {
 
 impl<W: Write> QDataStreamWriter<W> {
     /// Wraps a writer using Qt's big-endian wire representation.
-    pub fn new(writer: W) -> Self {
+    pub const fn new(writer: W) -> Self {
         Self { writer }
     }
 
@@ -191,7 +193,7 @@ impl<W: Write> QDataStreamWriter<W> {
     /// writer rejects the encoded value.
     pub fn write_qbytearray(&mut self, qba: &QByteArray) -> Result<()> {
         if qba.is_null {
-            self.write_u32(0xFFFFFFFF)?;
+            self.write_u32(0xFFFF_FFFF)?;
         } else {
             let len = u32::try_from(qba.data.len()).map_err(|_| {
                 OpenteleError::QtParseError("QByteArray is larger than u32::MAX".into())

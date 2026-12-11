@@ -3,6 +3,7 @@ pub struct Utils;
 
 impl Utils {
     /// Calculates an MD5 digest.
+    #[must_use]
     pub fn md5(data: &[u8]) -> Vec<u8> {
         use md5::{Digest, Md5};
         let mut hasher = Md5::new();
@@ -11,6 +12,7 @@ impl Utils {
     }
 
     /// Calculates a SHA-1 digest.
+    #[must_use]
     pub fn sha1(data: &[u8]) -> Vec<u8> {
         use sha1::{Digest, Sha1};
         let mut hasher = Sha1::new();

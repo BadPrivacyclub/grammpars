@@ -19,7 +19,7 @@ pub enum OpenteleError {
     #[error("Qt stream parsing error: {0}")]
     QtParseError(String),
 
-    /// A SQLite operation failed.
+    /// A `SQLite` operation failed.
     #[error("SQLite database error: {0}")]
     SqliteError(#[from] rusqlite::Error),
 

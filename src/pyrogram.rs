@@ -22,14 +22,14 @@ struct SessionRow {
     user_id: Option<i64>,
 }
 
-/// Creates or atomically replaces a Pyrogram SQLite session.
+/// Creates or atomically replaces a Pyrogram `SQLite` session.
 ///
 /// The API ID and user ID are optional because Telethon and grammers sessions
 /// do not store them. Unknown values are left empty and resolved by Pyrogram.
 ///
 /// # Errors
 ///
-/// Returns an error for an unsupported DC, an invalid output path, a SQLite
+/// Returns an error for an unsupported DC, an invalid output path, a `SQLite`
 /// failure, an I/O failure, or a failed atomic replacement.
 pub fn export_pyrogram_session<P: AsRef<Path>>(
     path: P,
@@ -108,7 +108,7 @@ pub fn export_pyrogram_session<P: AsRef<Path>>(
 ///
 /// # Errors
 ///
-/// Returns an error when the file is missing, SQLite cannot read it, the schema
+/// Returns an error when the file is missing, `SQLite` cannot read it, the schema
 /// is unsupported, the session targets a test server, is not authorized, uses an
 /// invalid DC, or the key is not 256 bytes.
 pub fn read_pyrogram_session(session_path: &Path) -> Result<SessionData> {

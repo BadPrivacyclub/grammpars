@@ -64,17 +64,20 @@ impl AuthKey {
     }
 
     /// Returns the raw 256 key bytes.
+    #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
         &self.key
     }
 
     /// Returns the key's origin category.
+    #[must_use]
     pub fn key_type(&self) -> AuthKeyType {
         self.key_type.clone()
     }
 
     /// Returns the associated data-center ID, or zero for local keys.
-    pub fn dc_id(&self) -> u32 {
+    #[must_use]
+    pub const fn dc_id(&self) -> u32 {
         self.dc_id
     }
 }

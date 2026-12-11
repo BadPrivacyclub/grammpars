@@ -8,15 +8,15 @@ use std::path::Path;
 
 const TELETHON_SCHEMA_VERSION: i64 = 8;
 
-/// Operations on Telethon's SQLite session format.
+/// Operations on Telethon's `SQLite` session format.
 pub struct TelethonSession;
 
 impl TelethonSession {
-    /// Creates or atomically replaces a Telethon schema-v8 SQLite session.
+    /// Creates or atomically replaces a Telethon schema-v8 `SQLite` session.
     ///
     /// # Errors
     ///
-    /// Returns an error for an unsupported DC, an invalid output path, a SQLite
+    /// Returns an error for an unsupported DC, an invalid output path, a `SQLite`
     /// failure, an I/O failure, or a failed atomic replacement.
     pub fn save_to_sqlite(
         auth_key: &AuthKey,
@@ -89,7 +89,7 @@ impl TelethonSession {
     ///
     /// # Errors
     ///
-    /// Returns an error when the file is missing, SQLite cannot read it, the
+    /// Returns an error when the file is missing, `SQLite` cannot read it, the
     /// schema is unsupported, the DC is invalid, or the key is not 256 bytes.
     pub fn read_telethon_session(session_path: &Path) -> Result<(Vec<u8>, u32)> {
         if !session_path.is_file() {

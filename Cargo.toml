@@ -2,7 +2,7 @@
 name = "grammpars"
 version = "0.2.0"
 edition = "2021"
-rust-version = "1.74"
+rust-version = "1.89"
 description = "Offline conversion between Telegram Desktop tdata, Telethon, and grammers sessions"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
@@ -42,12 +42,12 @@ sha1 = "0.10"
 sha2 = "0.10"
 pbkdf2 = "0.12"
 byteorder = "1.5"
-thiserror = "1.0"
-rusqlite = { version = "0.31", features = ["bundled"] }
+thiserror = "2"
+rusqlite = { version = "0.44", features = ["bundled"] }
 clap = { version = "=4.5.32", features = ["derive"] }
 rand = "0.8.5"
 zeroize = "=1.8.1"
 
 [dev-dependencies]
 hex = "0.4"
-tempfile = "=3.20.0"
+tempfile = "3"

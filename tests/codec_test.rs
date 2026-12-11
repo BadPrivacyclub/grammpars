@@ -25,7 +25,7 @@ fn qt_values_round_trip() {
     assert_eq!(reader.read_qstring().unwrap(), "Hello, 世界 🌍");
 }
 
-/// Verifies malformed QString lengths and excessive allocations are rejected.
+/// Verifies malformed `QString` lengths and excessive allocations are rejected.
 #[test]
 fn qt_reader_rejects_odd_and_excessive_lengths() {
     let mut odd = QDataStream::new(Cursor::new([0, 0, 0, 1, 0]));

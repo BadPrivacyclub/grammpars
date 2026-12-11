@@ -60,22 +60,26 @@ pub struct Account {
 
 impl Account {
     /// Account slot index in the `tdata` directory.
-    pub fn index(&self) -> u32 {
+    #[must_use]
+    pub const fn index(&self) -> u32 {
         self.index
     }
 
     /// Whether this is the active Telegram Desktop account.
-    pub fn is_active(&self) -> bool {
+    #[must_use]
+    pub const fn is_active(&self) -> bool {
         self.active
     }
 
     /// Telegram user ID, when already resolved from MTP authorization data.
-    pub fn user_id(&self) -> u64 {
+    #[must_use]
+    pub const fn user_id(&self) -> u64 {
         self.user_id
     }
 
     /// Home Telegram data-center ID, when already resolved.
-    pub fn main_dc(&self) -> u32 {
+    #[must_use]
+    pub const fn main_dc(&self) -> u32 {
         self.main_dc
     }
 }
@@ -104,17 +108,20 @@ impl TDesktop {
     }
 
     /// Sets the Telegram Desktop local passcode used for loading or saving.
+    #[must_use]
     pub fn with_passcode(mut self, passcode: impl Into<String>) -> Self {
         self.passcode = passcode.into();
         self
     }
 
     /// Returns the directory represented by this handle.
+    #[must_use]
     pub fn base_path(&self) -> &Path {
         &self.base_path
     }
 
     /// Returns account entries loaded from the key file.
+    #[must_use]
     pub fn accounts(&self) -> &[Account] {
         &self.accounts
     }
@@ -249,7 +256,7 @@ impl TDesktop {
             main_dc = authorization.read_i32()?;
             user_id
         } else {
-            user_low as u32 as u64
+            u64::from(user_low as u32)
         };
         validate_dc(main_dc)?;
 
@@ -279,7 +286,7 @@ impl TDesktop {
         })
     }
 
-    /// Exports one account into a Telethon or grammers SQLite session.
+    /// Exports one account into a Telethon or grammers `SQLite` session.
     ///
     /// # Errors
     ///
@@ -310,7 +317,7 @@ impl TDesktop {
         })
     }
 
-    /// Imports a SQLite session into an in-memory Telegram Desktop account.
+    /// Imports a `SQLite` session into an in-memory Telegram Desktop account.
     ///
     /// # Errors
     ///
@@ -470,9 +477,10 @@ impl TDesktop {
         let mut payload_stream = QDataStreamWriter::new(Cursor::new(&mut encrypted_payload));
         payload_stream.write_i32(MTP_AUTHORIZATION_BLOCK_ID)?;
         payload_stream.write_qbytearray(&QByteArray::new(serialized))?;
-        let mut mtp_file = FileWriteDescriptor::new(&format!("{file_part}s"), &self.base_path)?;
-        mtp_file.write_encrypted(&encrypted_payload, local_key)?;
-        mtp_file.finish(APP_VERSION)?;
+        let mut authorization_file =
+            FileWriteDescriptor::new(&format!("{file_part}s"), &self.base_path)?;
+        authorization_file.write_encrypted(&encrypted_payload, local_key)?;
+        authorization_file.finish(APP_VERSION)?;
         Ok(())
     }
 

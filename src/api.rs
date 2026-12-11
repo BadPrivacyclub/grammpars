@@ -6,18 +6,18 @@ use std::fmt;
 use std::path::Path;
 use zeroize::Zeroize;
 
-/// SQLite session formats supported by conversion operations.
+/// `SQLite` session formats supported by conversion operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionFormat {
-    /// Telethon's SQLite schema version 8.
+    /// Telethon's `SQLite` schema version 8.
     Telethon,
-    /// The grammers SQLite session schema version 1.
+    /// The grammers `SQLite` session schema version 1.
     Grammers,
-    /// Pyrogram's SQLite session schema (versions 3 and 4 are read, 3 is written).
+    /// Pyrogram's `SQLite` session schema (versions 3 and 4 are read, 3 is written).
     Pyrogram,
 }
 
-/// Authorization data shared by all supported SQLite session formats.
+/// Authorization data shared by all supported `SQLite` session formats.
 #[derive(Clone, PartialEq, Eq)]
 pub struct SessionData {
     /// 256-byte authorization key of the home DC.
@@ -87,7 +87,7 @@ pub fn read_session(path: &Path, format: SessionFormat) -> Result<SessionData> {
 /// # Errors
 ///
 /// Returns an error for an unsupported DC, a malformed key, an invalid output
-/// path, or a SQLite or I/O failure.
+/// path, or a `SQLite` or I/O failure.
 pub fn write_session(path: &Path, format: SessionFormat, data: &SessionData) -> Result<()> {
     let key = AuthKey::new(data.auth_key.clone(), AuthKeyType::ReadFromFile, data.dc_id)?;
     match format {
@@ -109,7 +109,7 @@ pub fn write_session(path: &Path, format: SessionFormat, data: &SessionData) -> 
     }
 }
 
-/// Converts a session file between any two supported SQLite formats.
+/// Converts a session file between any two supported `SQLite` formats.
 ///
 /// # Errors
 ///

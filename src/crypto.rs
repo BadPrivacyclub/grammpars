@@ -3,6 +3,7 @@ use aes::cipher::generic_array::GenericArray;
 use aes::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
 use aes::Aes256;
 use pbkdf2::pbkdf2_hmac;
+use sha1::{Digest, Sha1};
 use sha2::Sha512;
 
 /// Cryptographic operations for the Telegram Desktop storage format.
@@ -10,6 +11,7 @@ pub struct CryptoUtils;
 
 impl CryptoUtils {
     /// Computes an MD5 digest used by the legacy TDF format.
+    #[must_use]
     pub fn md5(data: &[u8]) -> Vec<u8> {
         use md5::{Digest, Md5};
         let mut hasher = Md5::new();
@@ -23,7 +25,7 @@ impl CryptoUtils {
     /// Returns an error when the key or IV is not 32 bytes, or when the input
     /// length is not a multiple of the 16 byte AES block size.
     pub fn aes_ige_decrypt(data: &[u8], key: &[u8], iv: &[u8]) -> Result<Vec<u8>> {
-        if key.len() != 32 || iv.len() != 32 || data.len() % 16 != 0 {
+        if key.len() != 32 || iv.len() != 32 || !data.len().is_multiple_of(16) {
             return Err(OpenteleError::CryptoError(
                 "Invalid key/iv or data length for AES-IGE".to_string(),
             ));
@@ -65,7 +67,7 @@ impl CryptoUtils {
     /// Returns an error when the key or IV is not 32 bytes, or when the input
     /// length is not a multiple of the 16 byte AES block size.
     pub fn aes_ige_encrypt(data: &[u8], key: &[u8], iv: &[u8]) -> Result<Vec<u8>> {
-        if key.len() != 32 || iv.len() != 32 || data.len() % 16 != 0 {
+        if key.len() != 32 || iv.len() != 32 || !data.len().is_multiple_of(16) {
             return Err(OpenteleError::CryptoError(
                 "Invalid key/iv or data length for AES-IGE".to_string(),
             ));
@@ -109,7 +111,6 @@ impl CryptoUtils {
     pub fn derive_local_key(passcode: &[u8], salt: &[u8]) -> Result<Vec<u8>> {
         let iterations = if passcode.is_empty() { 1 } else { 100_000 };
 
-        use sha2::Digest;
         let mut hasher = Sha512::new();
         hasher.update(salt);
         hasher.update(passcode);
@@ -137,7 +138,7 @@ impl CryptoUtils {
         Ok(res)
     }
 
-    /// Derives the AES key and IV used by Telegram Desktop's old MTProto scheme.
+    /// Derives the AES key and IV used by Telegram Desktop's old `MTProto` scheme.
     ///
     /// # Errors
     ///
@@ -154,8 +155,6 @@ impl CryptoUtils {
                 "msg_key or auth_key too short".into(),
             ));
         }
-        use sha1::{Digest, Sha1};
-
         let sha1_a = {
             let mut h = Sha1::new();
             h.update(&msg_key[..16]);

@@ -16,7 +16,7 @@ servers.
 - Export a selected account to Telethon or grammers.
 - Import a Telethon or grammers session into a new `tdata` directory.
 - Validate checksums, sizes, DC identifiers, keys, and SQLite schemas.
-- Run on Linux, macOS, and Windows with Rust 1.74 or newer.
+- Run on Linux, macOS, and Windows with Rust 1.89 or newer.
 
 Production DCs 1 through 5 are supported. The library does not log in, discover
 a user ID over the network, migrate accounts between DCs, or support test DCs.

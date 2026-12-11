@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Updated `rusqlite` to 0.44, which bundles a SQLite release without the
+  advisory RUSTSEC-2026-0459. The minimum supported Rust version is now 1.89.
+- Updated `thiserror` to 2 and relaxed the `tempfile` dev-dependency pin.
+- Enabled `clippy::pedantic` for the library and added `deny.toml` with license
+  and advisory checks to CI.
+
+### Fixed
+
+- The README now states the dual `MIT OR Apache-2.0` license that `Cargo.toml`
+  and the license files already declare.
+
 ## [0.2.0] 2026-12-11
 
 ### Added
