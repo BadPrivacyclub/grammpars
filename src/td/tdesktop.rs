@@ -1,4 +1,4 @@
-use crate::api::SessionFormat;
+use crate::api::{read_session, write_session, SessionData, SessionFormat};
 use crate::crypto::CryptoUtils;
 use crate::error::{OpenteleError, Result};
 use crate::qt_compat::{QByteArray, QDataStream, QDataStreamWriter};
@@ -13,7 +13,9 @@ use zeroize::Zeroize;
 
 const DEFAULT_KEY_FILE: &str = "data";
 const APP_VERSION: u32 = 5_001_000;
-const MAX_ACCOUNTS: usize = 100;
+/// Largest number of account slots Telegram Desktop accepts in one `tdata`.
+pub const MAX_ACCOUNTS: usize = 6;
+const MAX_AUTH_KEYS: usize = 100;
 const MTP_AUTHORIZATION_BLOCK_ID: i32 = 75;
 
 /// A Telegram Desktop `tdata` directory.
@@ -164,9 +166,10 @@ impl TDesktop {
         let mut seen = HashSet::with_capacity(count as usize);
         for _ in 0..count {
             let index = info_stream.read_i32()?;
-            if index < 0 || !seen.insert(index) {
+            if index < 0 || index as usize >= MAX_ACCOUNTS || !seen.insert(index) {
                 return Err(OpenteleError::InvalidTData(format!(
-                    "invalid or duplicate account index: {index}"
+                    "invalid or duplicate account index: {index} (slots 0 to {} are valid)",
+                    MAX_ACCOUNTS - 1
                 )));
             }
             accounts.push(Account {
@@ -251,7 +254,7 @@ impl TDesktop {
         validate_dc(main_dc)?;
 
         let key_count = authorization.read_i32()?;
-        if key_count <= 0 || key_count as usize > MAX_ACCOUNTS {
+        if key_count <= 0 || key_count as usize > MAX_AUTH_KEYS {
             return Err(OpenteleError::InvalidTData(format!(
                 "invalid authorization-key count: {key_count}"
             )));
@@ -259,8 +262,9 @@ impl TDesktop {
         let mut main_key = None;
         for _ in 0..key_count {
             let dc_id = authorization.read_i32()?;
-            validate_dc(dc_id)?;
             let key = authorization.read_raw_data(AUTH_KEY_LEN)?;
+            // Telegram Desktop also stores keys under shifted IDs (for example 1004),
+            // so only the entry matching the main DC is validated and kept.
             if dc_id == main_dc {
                 main_key = Some(AuthKey::new(key, AuthKeyType::ReadFromFile, dc_id as u32)?);
             }
@@ -287,21 +291,23 @@ impl TDesktop {
         format: SessionFormat,
         account_index: u32,
     ) -> Result<()> {
+        let data = self.session_data(account_index)?;
+        write_session(session_path.as_ref(), format, &data)
+    }
+
+    /// Loads the authorization data of one account in the shared session form.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the account authorization cannot be loaded.
+    pub fn session_data(&self, account_index: u32) -> Result<SessionData> {
         let loaded = self.load_authorization(account_index)?;
-        match format {
-            SessionFormat::Telethon => crate::tl::TelethonSession::save_to_sqlite(
-                &loaded.auth_key,
-                loaded.main_dc,
-                dc_ipv4(loaded.main_dc)?,
-                443,
-                session_path.as_ref(),
-            ),
-            SessionFormat::Grammers => crate::grammers::export_grammers_session(
-                session_path,
-                loaded.main_dc,
-                &loaded.auth_key,
-            ),
-        }
+        Ok(SessionData {
+            auth_key: loaded.auth_key.as_bytes().to_vec(),
+            dc_id: loaded.main_dc,
+            user_id: Some(loaded.user_id).filter(|id| *id != 0),
+            api_id: None,
+        })
     }
 
     /// Imports a SQLite session into an in-memory Telegram Desktop account.
@@ -321,14 +327,8 @@ impl TDesktop {
                 "Telegram user ID must be non-zero".into(),
             ));
         }
-        let (auth_key_bytes, dc_id) = match format {
-            SessionFormat::Telethon => {
-                crate::tl::TelethonSession::read_telethon_session(session_path.as_ref())?
-            }
-            SessionFormat::Grammers => {
-                crate::grammers::read_grammers_session(session_path.as_ref())?
-            }
-        };
+        let data = read_session(session_path.as_ref(), format)?;
+        let (auth_key_bytes, dc_id) = (data.auth_key.clone(), data.dc_id);
         validate_dc(dc_id as i32)?;
 
         let mut local_key_bytes = vec![0u8; AUTH_KEY_LEN];
@@ -345,6 +345,55 @@ impl TDesktop {
             main_dc: dc_id,
         });
         Ok(tdesktop)
+    }
+
+    /// Adds an account from shared session data and returns its slot index.
+    ///
+    /// The first account added to an empty handle becomes the active account.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a zero or duplicate user ID, an invalid DC or key, or
+    /// when the limit of [`MAX_ACCOUNTS`] accounts is reached.
+    pub fn add_account(&mut self, data: &SessionData, user_id: u64) -> Result<u32> {
+        if user_id == 0 {
+            return Err(OpenteleError::InvalidArgument(
+                "Telegram user ID must be non-zero".into(),
+            ));
+        }
+        validate_dc(data.dc_id as i32)?;
+        if self.accounts.len() >= MAX_ACCOUNTS {
+            return Err(OpenteleError::InvalidArgument(format!(
+                "Telegram Desktop supports at most {MAX_ACCOUNTS} accounts in one tdata"
+            )));
+        }
+        if self
+            .accounts
+            .iter()
+            .any(|account| account.user_id == user_id)
+        {
+            return Err(OpenteleError::InvalidArgument(format!(
+                "user ID {user_id} is already present in this tdata"
+            )));
+        }
+        if self.local_key.is_none() {
+            let mut local_key_bytes = vec![0u8; AUTH_KEY_LEN];
+            rand::thread_rng().fill_bytes(&mut local_key_bytes);
+            self.local_key = Some(AuthKey::new(local_key_bytes, AuthKeyType::Local, 0)?);
+        }
+        let auth_key = AuthKey::new(data.auth_key.clone(), AuthKeyType::ReadFromFile, data.dc_id)?;
+        let index = (0..MAX_ACCOUNTS as u32)
+            .find(|slot| self.accounts.iter().all(|account| account.index != *slot))
+            .ok_or_else(|| OpenteleError::InvalidArgument("no free account slot".into()))?;
+        let active = self.accounts.is_empty();
+        self.accounts.push(Account {
+            index,
+            active,
+            auth_key: Some(auth_key),
+            user_id,
+            main_dc: data.dc_id,
+        });
+        Ok(index)
     }
 
     /// Writes a Telegram Desktop-compatible `tdata` directory.
@@ -504,5 +553,104 @@ pub(crate) fn dc_ipv6(dc_id: u32) -> Result<&'static str> {
         _ => Err(OpenteleError::InvalidArgument(format!(
             "unsupported Telegram data-center ID: {dc_id}"
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample(seed: u8, dc_id: u32) -> SessionData {
+        SessionData {
+            auth_key: vec![seed; AUTH_KEY_LEN],
+            dc_id,
+            user_id: None,
+            api_id: None,
+        }
+    }
+
+    /// Verifies that several accounts are written, listed, and exported by slot.
+    #[test]
+    fn multiple_accounts_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut desktop = TDesktop::new(dir.path()).unwrap().with_passcode("pass");
+        assert_eq!(desktop.add_account(&sample(1, 1), 111).unwrap(), 0);
+        assert_eq!(desktop.add_account(&sample(2, 4), 222).unwrap(), 1);
+        assert_eq!(desktop.add_account(&sample(3, 5), 333).unwrap(), 2);
+        desktop.save_tdata().unwrap();
+
+        let mut loaded = TDesktop::new(dir.path()).unwrap().with_passcode("pass");
+        loaded.load_tdata().unwrap();
+        assert_eq!(loaded.accounts().len(), 3);
+        assert!(loaded.accounts()[0].is_active());
+        for (index, seed, dc, user) in [(0, 1u8, 1u32, 111u64), (1, 2, 4, 222), (2, 3, 5, 333)] {
+            let data = loaded.session_data(index).unwrap();
+            assert_eq!(data.auth_key, vec![seed; AUTH_KEY_LEN]);
+            assert_eq!(data.dc_id, dc);
+            assert_eq!(data.user_id, Some(user));
+        }
+        assert!(loaded.session_data(3).is_err());
+    }
+
+    /// Verifies that keys stored under shifted DC IDs do not break loading.
+    #[test]
+    fn shifted_dc_keys_are_ignored() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut desktop = TDesktop::new(dir.path()).unwrap();
+        desktop.add_account(&sample(9, 4), 555).unwrap();
+        desktop.save_tdata().unwrap();
+        let local_key = desktop.local_key.clone().unwrap();
+
+        let data_name = compose_data_name(&desktop.key_file, 0).unwrap();
+        let file_part = Storage::to_file_part(Storage::compute_data_name_key(&data_name));
+        let mut serialized = Vec::new();
+        let mut stream = QDataStreamWriter::new(Cursor::new(&mut serialized));
+        stream.write_u64(u64::MAX).unwrap();
+        stream.write_u64(555).unwrap();
+        stream.write_u32(4).unwrap();
+        stream.write_i32(3).unwrap();
+        for (dc, seed) in [(2u32, 7u8), (4, 9), (1004, 8)] {
+            stream.write_u32(dc).unwrap();
+            stream.write_raw_data(&[seed; AUTH_KEY_LEN]).unwrap();
+        }
+        stream.write_i32(0).unwrap();
+        let mut payload = Vec::new();
+        let mut payload_stream = QDataStreamWriter::new(Cursor::new(&mut payload));
+        payload_stream
+            .write_i32(MTP_AUTHORIZATION_BLOCK_ID)
+            .unwrap();
+        payload_stream
+            .write_qbytearray(&QByteArray::new(serialized))
+            .unwrap();
+        let mut file = FileWriteDescriptor::new(&format!("{file_part}s"), dir.path()).unwrap();
+        file.write_encrypted(&payload, &local_key).unwrap();
+        file.finish(APP_VERSION).unwrap();
+
+        let mut loaded = TDesktop::new(dir.path()).unwrap();
+        loaded.load_tdata().unwrap();
+        let data = loaded.session_data(0).unwrap();
+        assert_eq!(data.dc_id, 4);
+        assert_eq!(data.auth_key, vec![9u8; AUTH_KEY_LEN]);
+    }
+
+    /// Verifies the account limit, duplicate users, and slot reuse.
+    #[test]
+    fn account_limit_and_duplicates_are_rejected() {
+        let mut desktop = TDesktop::new("unused").unwrap();
+        for n in 0..MAX_ACCOUNTS {
+            desktop
+                .add_account(&sample(n as u8, 2), 1000 + n as u64)
+                .unwrap();
+        }
+        let overflow = desktop.add_account(&sample(99, 2), 5000);
+        assert!(overflow.is_err());
+        assert_eq!(desktop.accounts().len(), MAX_ACCOUNTS);
+
+        let mut desktop = TDesktop::new("unused").unwrap();
+        desktop.add_account(&sample(1, 2), 10).unwrap();
+        assert!(desktop.add_account(&sample(2, 2), 10).is_err());
+        desktop.add_account(&sample(3, 2), 11).unwrap();
+        desktop.accounts.remove(0);
+        assert_eq!(desktop.add_account(&sample(4, 2), 12).unwrap(), 0);
     }
 }

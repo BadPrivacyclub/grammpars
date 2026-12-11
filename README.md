@@ -1,7 +1,8 @@
 # grammpars
 
 `grammpars` converts local Telegram authorization sessions between Telegram
-Desktop `tdata`, Telethon SQLite (schema 8), and grammers SQLite (schema 1).
+Desktop `tdata`, Telethon SQLite (schema 8), Pyrogram SQLite (schema 3 and 4),
+and grammers SQLite (schema 1).
 It is available as both a Rust library and a command-line program.
 
 The converter is fully offline: it does not connect to Telegram and does not
@@ -17,7 +18,8 @@ be protected like a password. This project is not affiliated with Telegram.
 ## Capabilities
 
 - Read modern password-protected and unprotected Telegram Desktop `tdata`.
-- Export any loaded account to a Telethon or grammers session.
+- Export any loaded account to a Telethon, Pyrogram, or grammers session.
+- Convert sessions directly between Telethon, Pyrogram, and grammers.
 - Import a Telethon or grammers session into a new Telegram Desktop `tdata`.
 - Validate TDF checksums, encrypted payloads, DC IDs, key lengths, and SQLite
   schemas before accepting credentials.

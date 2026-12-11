@@ -1,5 +1,5 @@
-//! Convert Telegram Desktop `tdata` directories to and from Telethon and
-//! grammers SQLite sessions.
+//! Convert Telegram Desktop `tdata` directories to and from Telethon,
+//! Pyrogram, and grammers SQLite sessions.
 //!
 //! The crate performs local file conversion only; it never connects to Telegram.
 //! Session files contain authorization keys and must be handled as credentials.
@@ -28,6 +28,8 @@ pub mod crypto;
 pub mod error;
 /// grammers SQLite session support.
 pub mod grammers;
+/// Pyrogram SQLite session support.
+pub mod pyrogram;
 /// Minimal Qt data-stream compatibility types.
 pub mod qt_compat;
 /// Telegram Desktop storage types.
@@ -37,6 +39,6 @@ pub mod tl;
 /// Hashing utilities.
 pub mod utils;
 
-pub use api::SessionFormat;
+pub use api::{convert_session, read_session, write_session, SessionData, SessionFormat};
 pub use error::{OpenteleError, Result};
 pub use td::TDesktop;

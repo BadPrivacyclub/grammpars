@@ -1,8 +1,8 @@
 # Usage guide
 
 `grammpars` is an offline converter for local Telegram sessions. It supports
-Telegram Desktop `tdata`, Telethon SQLite schema 8, and grammers SQLite schema
-1 through both a Rust API and a cross-platform command-line interface.
+Telegram Desktop `tdata`, Telethon SQLite schema 8, Pyrogram SQLite schema 3 and
+4, and grammers SQLite schema 1 through both a Rust API and a cross-platform command-line interface.
 
 A session contains a Telegram authorization key. Treat `tdata` and `.session`
 files like passwords: do not commit them, attach them to issue reports, or send
@@ -54,5 +54,33 @@ fn main() -> Result<()> {
     Ok(())
 }
 ```
+
+A session file holds one account, so a multi-account `tdata` is exported with
+`--all` (one file per account, named after the user ID) or with `--account N`
+for a single slot. Several sessions can be merged into one `tdata`:
+
+```console
+grammpars export --tdata ./tdata --format telethon --all --output ./sessions
+grammpars import --session a.session --session b.session --format telethon   --user-id 111 --user-id 222 --output ./merged-tdata
+```
+
+Telegram Desktop accepts at most 6 accounts (slots 0 to 5) in one `tdata`, and
+refuses a `key_data` that lists more. Importing more than 6 sessions, or the same
+user twice, fails before anything is written. Telethon and grammers sessions do
+not store the user ID, so pass one `--user-id` per `--session`; Pyrogram
+sessions carry it. Importing into an existing directory with `--force` replaces
+its `key_data`, so accounts that are not part of the import are lost.
+
+Convert a session between formats without touching `tdata`:
+
+```console
+grammpars convert --input account.session --from telethon   --to pyrogram --output pyro.session --api-id 2040
+```
+
+Pyrogram sessions store the user ID and API ID. Exports from `tdata` fill the
+user ID automatically; `--api-id` and `--user-id` fill them for sessions
+converted from Telethon or grammers. Import accepts a Pyrogram session without
+`--user-id`. When opening converted sessions with a real client, set the device
+model, system version, and app version fields of that client.
 
 See [FORMAT.md](FORMAT.md) for the format and compatibility contract.

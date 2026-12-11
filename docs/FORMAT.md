@@ -11,6 +11,9 @@ AES-256-IGE encrypted records. It recognizes the normal safe-file suffixes
 and account map files. Legacy SHA-1 passcode derivation is retained for reading
 older local-key material.
 
+The authorization record may contain keys under shifted DC IDs such as 1004;
+only the key of the main DC is used.
+
 Generated data contains one authorization key for the account's main DC. It is
 not a complete copy of Telegram Desktop settings or caches. Telegram Desktop
 may add or rewrite files after opening the directory.
@@ -20,6 +23,13 @@ may add or rewrite files after opening the directory.
 The SQLite writer uses schema version 8 and stores one row in `sessions` with
 the production DC address, port 443, and a 256-byte authorization key. Entity,
 update-state, sent-file, and version tables are created for compatibility.
+
+## Pyrogram
+
+The reader accepts schema versions 3 and 4. The writer creates version 3 with
+`sessions`, `peers`, and `version` tables and one `sessions` row holding the DC,
+API ID, 256-byte key, user ID, and `is_bot = 0`. Pyrogram forks migrate it to
+version 4 on first open. Test-server sessions are rejected.
 
 ## grammers
 

@@ -142,3 +142,51 @@ fn sqlite_readers_reject_unknown_schema_versions() {
     drop(grammers);
     assert!(grammpars::grammers::read_grammers_session(&grammers_path).is_err());
 }
+
+/// Verifies conversion between every pair of SQLite session formats.
+#[test]
+fn all_sqlite_formats_convert_between_each_other() {
+    use grammpars::{convert_session, read_session, write_session, SessionData};
+    let workspace = tempfile::tempdir().unwrap();
+    let origin = SessionData {
+        auth_key: test_key(),
+        dc_id: 3,
+        user_id: Some(777),
+        api_id: Some(2040),
+    };
+    let formats = [
+        SessionFormat::Telethon,
+        SessionFormat::Pyrogram,
+        SessionFormat::Grammers,
+    ];
+    for (i, from) in formats.iter().enumerate() {
+        let source = workspace.path().join(format!("src{i}.session"));
+        write_session(&source, *from, &origin).unwrap();
+        for (j, to) in formats.iter().enumerate() {
+            let destination = workspace.path().join(format!("dst{i}{j}.session"));
+            convert_session(&source, *from, &destination, *to).unwrap();
+            let data = read_session(&destination, *to).unwrap();
+            assert_eq!(data.auth_key, test_key());
+            assert_eq!(data.dc_id, 3);
+        }
+    }
+}
+
+/// Verifies Pyrogram metadata is stored and read back.
+#[test]
+fn pyrogram_session_keeps_user_and_api_ids() {
+    use grammpars::{read_session, write_session, SessionData};
+    let workspace = tempfile::tempdir().unwrap();
+    let path = workspace.path().join("pyrogram.session");
+    let data = SessionData {
+        auth_key: test_key(),
+        dc_id: 2,
+        user_id: Some(123_456_789),
+        api_id: Some(2040),
+    };
+    write_session(&path, SessionFormat::Pyrogram, &data).unwrap();
+    write_session(&path, SessionFormat::Pyrogram, &data).unwrap();
+    let loaded = read_session(&path, SessionFormat::Pyrogram).unwrap();
+    assert_eq!(loaded, data);
+    assert!(read_session(&path, SessionFormat::Telethon).is_err());
+}
